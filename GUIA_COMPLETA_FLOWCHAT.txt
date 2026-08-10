@@ -1,0 +1,899 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║              🚀  FLOWCHAT — GUÍA COMPLETA DEL PROYECTO              ║
+║        Chat en Tiempo Real con 25+ Features Integradas             ║
+║                                                                    ║
+╚══════════════════════════════════════════════════════════════════╝
+
+📅 Fecha: Junio 2026
+🛠 Stack: TypeScript • React 19 • Express • MongoDB • Socket.io
+🌐 WebRTC • PWA • i18n • IndexedDB
+
+═══════════════════════════════════════════════════════════════════
+ÍNDICE
+═══════════════════════════════════════════════════════════════════
+
+1. REQUISITOS DEL SISTEMA
+2. DESCARGA Y ESTRUCTURA
+3. CONFIGURACIÓN INICIAL (Backend + Frontend)
+4. VARIABLES DE ENTORNO
+5. EJECUCIÓN PASO A PASO
+6. TODAS LAS RUTAS Y ENDPOINTS
+7. MODELOS DE BASE DE DATOS
+8. FEATURES COMPLETAS (25/25)
+9. SOLUCIÓN DE PROBLEMAS COMUNES
+10. SCRIPTS ÚTILES
+11. ARQUITECTURA DEL CÓDIGO
+12. REFERENCIA RÁPIDA DE COMANDOS
+
+═══════════════════════════════════════════════════════════════════
+1. REQUISITOS DEL SISTEMA
+═══════════════════════════════════════════════════════════════════
+
+☑ Node.js 18+ (recomendado 20+)
+☑ npm 9+
+☑ MongoDB 6+ (local o MongoDB Atlas)
+☑ Navegador moderno (Chrome, Firefox, Edge)
+☑ Git (opcional)
+
+═══════════════════════════════════════════════════════════════════
+2. DESCARGA Y ESTRUCTURA
+═══════════════════════════════════════════════════════════════════
+
+FlowChat tiene 2 proyectos independientes:
+
+flowchat/
+├── server/          ← Backend (Express + MongoDB + Socket.io)
+│   ├── src/
+│   │   ├── server.ts              ← Punto de entrada principal
+│   │   ├── config/db.ts           ← Conexión MongoDB
+│   │   ├── middleware/
+│   │   │   ├── auth.ts            ← JWT Authentication
+│   │   │   └── rateLimiter.ts     ← Rate Limiting
+│   │   ├── models/                ← Schemas de MongoDB
+│   │   │   ├── User.ts
+│   │   │   ├── Channel.ts
+│   │   │   ├── Message.ts
+│   │   │   ├── Thread.ts
+│   │   │   ├── Reply.ts
+│   │   │   ├── Reaction.ts
+│   │   │   ├── Poll.ts
+│   │   │   ├── Post.ts
+│   │   │   ├── Bot.ts
+│   │   │   ├── Webhook.ts
+│   │   │   └── PushSubscription.ts
+│   │   ├── socket/index.ts        ← WebSocket (Socket.io)
+│   │   ├── controllers/           ← Lógica de negocio
+│   │   │   ├── authController.ts        ← Auth + 2FA + Password Reset
+│   │   │   ├── twoFactorController.ts
+│   │   │   ├── channelController.ts
+│   │   │   ├── messageController.ts     ← CRUD + Editar
+│   │   │   ├── pinController.ts         ← Mensajes Fijados
+│   │   │   ├── reactionController.ts
+│   │   │   ├── threadController.ts
+│   │   │   ├── pollController.ts
+│   │   │   ├── uploadController.ts
+│   │   │   ├── postController.ts
+│   │   │   ├── profileController.ts
+│   │   │   ├── friendController.ts
+│   │   │   ├── searchController.ts
+│   │   │   ├── botController.ts
+│   │   │   ├── webhookController.ts
+│   │   │   ├── pushController.ts
+│   │   │   ├── previewController.ts     ← Link Previews
+│   │   │   ├── analyticsController.ts
+│   │   │   └── aiController.ts
+│   │   └── routes/                ← Definición de rutas
+│   │       ├── authRoutes.ts
+│   │       ├── channelRoutes.ts
+│   │       ├── messageRoutes.ts
+│   │       ├── pinRoutes.ts
+│   │       ├── reactionRoutes.ts
+│   │       ├── threadRoutes.ts
+│   │       ├── pollRoutes.ts
+│   │       ├── uploadRoutes.ts
+│   │       ├── postRoutes.ts
+│   │       ├── profileRoutes.ts
+│   │       ├── friendRoutes.ts
+│   │       ├── searchRoutes.ts
+│   │       ├── botRoutes.ts
+│   │       ├── webhookRoutes.ts
+│   │       ├── previewRoutes.ts
+│   │       ├── pushRoutes.ts
+│   │       ├── analyticsRoutes.ts
+│   │       └── aiRoutes.ts
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── client/          ← Frontend (React + Vite + Socket.io Client)
+│   ├── src/
+│   │   ├── main.tsx               ← Entry point + Service Worker
+│   │   ├── App.tsx                ← Router + Providers
+│   │   ├── index.css              ← Estilos globales (~950 líneas)
+│   │   ├── i18n/
+│   │   │   ├── index.ts           ← Configuración i18next
+│   │   │   └── locales/
+│   │   │       ├── en.json        ← Inglés
+│   │   │       └── es.json        ← Español
+│   │   ├── types/index.ts         ← TypeScript interfaces
+│   │   ├── services/
+│   │   │   ├── api.ts             ← Axios + todos los endpoints
+│   │   │   ├── socket.ts          ← Socket.io cliente
+│   │   │   ├── db.ts              ← IndexedDB (offline-first)
+│   │   │   └── notifications.ts   ← Push notifications
+│   │   ├── context/
+│   │   │   ├── AuthContext.tsx     ← Auth state + 2FA
+│   │   │   ├── ChatContext.tsx     ← Chat state + Pins
+│   │   │   ├── ThemeContext.tsx    ← 4 temas
+│   │   │   └── VoiceContext.tsx    ← WebRTC
+│   │   ├── pages/
+│   │   │   ├── Login.tsx          ← Login + 2FA step
+│   │   │   ├── Register.tsx
+│   │   │   ├── ForgotPassword.tsx ← Nueva
+│   │   │   ├── ResetPassword.tsx  ← Nueva
+│   │   │   ├── Chat.tsx           ← Chat principal
+│   │   │   ├── Profile.tsx
+│   │   │   ├── Dashboard.tsx      ← Analytics + CSV
+│   │   │   ├── TwoFactorSetup.tsx ← Nueva (2FA)
+│   │   │   └── AutomationSettings.tsx
+│   │   ├── components/
+│   │   │   ├── Sidebar.tsx
+│   │   │   ├── ChatView.tsx
+│   │   │   ├── MessageBubble.tsx  ← Editar + Pin + LinkPreview
+│   │   │   ├── MessageInput.tsx
+│   │   │   ├── PinnedMessagesBar.tsx
+│   │   │   ├── LinkPreview.tsx    ← Nuevo
+│   │   │   ├── ThreadPanel.tsx
+│   │   │   ├── ReactionBar.tsx
+│   │   │   ├── PollMessage.tsx
+│   │   │   ├── FileUploadButton.tsx
+│   │   │   ├── AudioRecorder.tsx
+│   │   │   ├── MegaEmoji.tsx
+│   │   │   ├── GifPicker.tsx
+│   │   │   ├── SlashAutocomplete.tsx
+│   │   │   ├── AiAssistant.tsx
+│   │   │   ├── SearchModal.tsx
+│   │   │   ├── VoiceChannelBar.tsx
+│   │   │   ├── VoiceParticipants.tsx
+│   │   │   ├── ThemeSwitcher.tsx
+│   │   │   ├── LanguageSwitcher.tsx
+│   │   │   ├── CreateChannelModal.tsx
+│   │   │   ├── CreatePost.tsx / PostCard.tsx
+│   │   │   ├── EditProfileModal.tsx
+│   │   │   ├── SearchUsers.tsx
+│   │   │   ├── ProtectedRoute.tsx
+│   │   │   ├── PushInit.tsx
+│   │   │   └── InstallPWA.tsx
+│   │   └── utils/
+│   │       ├── WebRTC.ts
+│   │       └── SlashCommands.ts
+│   ├── public/
+│   │   ├── manifest.json
+│   │   └── sw.js                  ← Service Worker
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── tsconfig.json
+
+═══════════════════════════════════════════════════════════════════
+3. CONFIGURACIÓN INICIAL
+═══════════════════════════════════════════════════════════════════
+
+┌──────────────────────────────────────────────────────────────┐
+│ ☕ BACKEND (server/)                                        │
+└──────────────────────────────────────────────────────────────┘
+
+PASO 1: Instalar dependencias
+-------------------------------
+cd flowchat/server
+npm install
+
+PASO 2: Configurar variables de entorno
+-----------------------------------------
+Crea un archivo .env en flowchat/server/:
+
+    PORT=3002
+    MONGODB_URI=mongodb://localhost:27017/flowchat
+    JWT_SECRET=flowchat_jwt_secret_cambia_esto_en_produccion
+    CLIENT_URL=http://localhost:5173
+
+    # Opcional — Para recovery de contraseña (nodemailer)
+    SMTP_HOST=smtp.gmail.com
+    SMTP_PORT=587
+    SMTP_USER=tu_correo@gmail.com
+    SMTP_PASS=tu_app_password_gmail
+
+    # Opcional — OpenAI (Asistente AI)
+    OPENAI_API_KEY=sk-tu_api_key_openai
+
+    # Opcional — VAPID (Push Notifications)
+    VAPID_PUBLIC_KEY=tu_vapid_public_key
+    VAPID_PRIVATE_KEY=tu_vapid_private_key
+    VAPID_SUBJECT=mailto:tu@email.com
+
+PASO 3: Asegurar que MongoDB esté corriendo
+-----------------------------------------------
+Opción A — Local:
+    mongod
+    # O usando Docker:
+    # docker run -d -p 27017:27017 --name mongo mongo:7
+
+Opción B — MongoDB Atlas (nube gratuita):
+    1. Ve a https://www.mongodb.com/atlas
+    2. Crea un cluster gratuito (M0)
+    3. Obtén tu connection string
+    4. Ponlo en MONGODB_URI
+
+PASO 4: Compilar y ejecutar
+-----------------------------
+# Modo desarrollo (con hot-reload):
+npm run dev
+
+# Modo producción:
+npm run build
+npm start
+
+El servidor arranca en: http://localhost:3002
+WebSocket: ws://localhost:3002
+
+┌──────────────────────────────────────────────────────────────┐
+│ 🎨 FRONTEND (client/)                                      │
+└──────────────────────────────────────────────────────────────┘
+
+PASO 1: Instalar dependencias
+-------------------------------
+cd flowchat/client
+npm install
+
+PASO 2: Ejecutar
+-----------------
+# Modo desarrollo:
+npm run dev
+
+# Compilar para producción:
+npm run build
+
+# Previsualizar build:
+npm run preview
+
+El frontend arranca en: http://localhost:5173
+
+✅ NOTA: vite.config.ts ya tiene proxy configurado:
+    - /api → http://localhost:3002
+    - /socket.io → http://localhost:3002 (con WebSocket)
+
+═══════════════════════════════════════════════════════════════════
+4. VARIABLES DE ENTORNO — EXPLICACIÓN COMPLETA
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ VARIABLE           │ OBLIGATORIA │ VALOR POR DEFECTO           │
+├────────────────────────────────────────────────────────────────┤
+│ PORT               │ SÍ          │ 3002                        │
+│ MONGODB_URI        │ SÍ          │ mongodb://localhost:27017/  │
+│                    │             │   flowchat                   │
+│ JWT_SECRET         │ SÍ          │ flowchat_jwt_secret_dev     │
+│ CLIENT_URL         │ SÍ          │ http://localhost:5173       │
+├────────────────────────────────────────────────────────────────┤
+│ SMTP_HOST          │ NO          │ -                           │
+│ SMTP_PORT          │ NO          │ 587                         │
+│ SMTP_USER          │ NO          │ -                           │
+│ SMTP_PASS          │ NO          │ -                           │
+│ OPENAI_API_KEY     │ NO          │ -                           │
+│ VAPID_PUBLIC_KEY   │ NO          │ -                           │
+│ VAPID_PRIVATE_KEY  │ NO          │ -                           │
+│ VAPID_SUBJECT      │ NO          │ -                           │
+└────────────────────────────────────────────────────────────────┘
+
+📧 ¿Cómo obtener credenciales SMTP (Gmail)?
+1. Activa "Verificación en 2 pasos" en tu cuenta Google
+2. Ve a https://myaccount.google.com/apppasswords
+3. Crea una contraseña de aplicación para "Correo"
+4. Usa esa contraseña en SMTP_PASS (NO tu contraseña normal)
+
+🔐 ¿Cómo generar claves VAPID para Push Notifications?
+Visita: https://web-push-codelab.glitch.me/
+O ejecuta: npx web-push generate-vapid-keys
+
+═══════════════════════════════════════════════════════════════════
+5. EJECUCIÓN PASO A PASO (ORDEN CORRECTO)
+═══════════════════════════════════════════════════════════════════
+
+PASO 1 — MongoDB
+─────────────────
+# Terminal 1: Inicia MongoDB
+docker run -d -p 27017:27017 --name mongo mongo:7
+# O si tienes MongoDB instalado localmente:
+mongod
+
+PASO 2 — Backend
+─────────────────
+# Terminal 2
+cd flowchat/server
+npm install
+npm run dev
+
+✅ Deberías ver:
+   "✅ MongoDB connected"
+   "💬 FlowChat server running on http://localhost:3002"
+   "📡 WebSocket ready for real-time messaging"
+
+PASO 3 — Frontend
+──────────────────
+# Terminal 3
+cd flowchat/client
+npm install
+npm run dev
+
+✅ Deberías ver:
+   "VITE v6.x  ready in 500ms"
+   "➜  Local:   http://localhost:5173/"
+
+PASO 4 — Abrir navegador
+─────────────────────────
+Abre http://localhost:5173
+
+PASO 5 — Registrar primer usuario
+──────────────────────────────────
+1. Clic en "Register"
+2. Ingresa: nombre, email, contraseña
+3. ¡Ya estás dentro de FlowChat!
+
+═══════════════════════════════════════════════════════════════════
+6. TODAS LAS RUTAS Y ENDPOINTS
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🖥️ BACKEND — TODOS LOS ENDPOINTS                              │
+└────────────────────────────────────────────────────────────────┘
+
+🔐 AUTH (authRoutes.ts)          → /api/auth
+───────────────────────────────────────────────
+POST   /register                   Registro
+POST   /login                      Login (devuelve token o 2FA step)
+GET    /me                         Obtener usuario actual
+GET    /users/search?q=            Buscar usuarios
+POST   /forgot-password            Enviar email de recuperación
+POST   /reset-password             Resetear contraseña con token
+POST   /2fa/generate               Generar secreto 2FA (protegido)
+POST   /2fa/enable                 Activar 2FA (protegido)
+POST   /2fa/verify                 Verificar código 2FA (login step)
+POST   /2fa/disable                Desactivar 2FA (protegido)
+GET    /2fa/status                 Estado del 2FA (protegido)
+
+💬 CHANNELS (channelRoutes.ts)    → /api/channels
+───────────────────────────────────────────────
+GET    /                          Listar canales
+GET    /:id                       Obtener canal por ID
+POST   /                          Crear canal
+POST   /dm                        Crear DM
+
+📨 MESSAGES (messageRoutes.ts)    → /api/messages
+───────────────────────────────────────────────
+GET    /:channelId                 Mensajes (paginados, 50/page)
+POST   /:channelId                 Enviar mensaje
+PUT    /:id                        Editar mensaje
+DELETE /:id                        Eliminar mensaje
+
+📌 PINS (pinRoutes.ts)            → /api/pins
+───────────────────────────────────────────────
+GET    /:channelId                 Obtener mensajes fijados
+POST   /:channelId/:messageId      Fijar mensaje
+DELETE /:channelId/:messageId      Desfijar mensaje
+
+😄 REACTIONS (reactionRoutes.ts)  → /api/reactions
+───────────────────────────────────────────────
+GET    /:messageId                 Obtener reacciones
+POST   /:messageId                 Añadir/quitar reacción
+
+🧵 THREADS (threadRoutes.ts)      → /api/threads
+───────────────────────────────────────────────
+POST   /                          Crear hilo
+GET    /:id/replies                Obtener respuestas
+POST   /:id/replies                Responder en hilo
+DELETE /replies/:replyId           Eliminar respuesta
+
+📊 POLLS (pollRoutes.ts)          → /api/polls
+───────────────────────────────────────────────
+POST   /                          Crear encuesta
+GET    /:channelId                 Obtener encuestas
+POST   /:pollId/vote               Votar
+POST   /:pollId/close              Cerrar encuesta
+
+📁 UPLOAD (uploadRoutes.ts)       → /api/upload
+───────────────────────────────────────────────
+POST   /                          Subir archivo (multipart)
+
+📝 POSTS (postRoutes.ts)          → /api/posts
+───────────────────────────────────────────────
+POST   /                          Crear post
+GET    /user/:userId               Posts de usuario
+GET    /feed                       Feed (amigos)
+DELETE /:id                        Eliminar post
+POST   /:id/like                   Like/unlike
+POST   /:id/comment                Comentar
+
+👤 PROFILE (profileRoutes.ts)     → /api/profile
+───────────────────────────────────────────────
+GET    /:userId                    Obtener perfil
+PUT    /me                         Actualizar perfil
+GET    /search?q=                  Buscar usuarios
+
+🤝 FRIENDS (friendRoutes.ts)      → /api/friends
+───────────────────────────────────────────────
+GET    /:userId                    Obtener amigos
+POST   /:userId/add                Agregar amigo
+POST   /:userId/remove             Eliminar amigo
+
+🔗 WEBHOOKS (webhookRoutes.ts)    → /api/webhooks
+───────────────────────────────────────────────
+GET    /                          Listar webhooks
+POST   /                          Crear webhook
+PUT    /:id                       Actualizar webhook
+DELETE /:id                       Eliminar webhook
+POST   /webhook/:id/:secret       Recibir evento (público)
+
+🤖 BOTS (botRoutes.ts)            → /api/bots
+───────────────────────────────────────────────
+GET    /                          Listar bots
+POST   /                          Crear bot
+PUT    /:id                       Actualizar bot
+DELETE /:id                       Eliminar bot
+POST   /trigger                   Trigger manual
+
+🔍 SEARCH (searchRoutes.ts)       → /api/search
+───────────────────────────────────────────────
+GET    /messages?q=&channelId=     Buscar mensajes
+GET    /files?q=                   Buscar archivos
+GET    /channels?q=                Buscar canales
+
+📈 ANALYTICS (analyticsRoutes.ts) → /api/analytics
+───────────────────────────────────────────────
+GET    /stats                      Stats generales
+GET    /messages-over-time         Mensajes por día
+GET    /hourly-activity            Actividad por hora
+GET    /top-channels               Top canales
+GET    /user-activity              Actividad de usuarios
+
+🤖 AI (aiRoutes.ts)               → /api/ai
+───────────────────────────────────────────────
+POST   /chat                       Chat con AI (streaming)
+POST   /simple                     Chat simple (no streaming)
+
+🔔 PUSH (pushRoutes.ts)           → /api/push
+───────────────────────────────────────────────
+POST   /subscribe                  Suscribir a push
+POST   /unsubscribe                Desuscribir
+GET    /vapid-public-key           Obtener VAPID key
+
+🔗 PREVIEW (previewRoutes.ts)     → /api/preview
+───────────────────────────────────────────────
+POST   /                          Obtener link preview (OG tags)
+
+🛡️ HEALTH
+───────────────────────────────────────────────
+GET    /api/health                 Health check
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🖥️ FRONTEND — RUTAS (React Router)                           │
+└────────────────────────────────────────────────────────────────┘
+
+/login                        → Login
+/register                     → Registro
+/forgot-password              → Recuperar contraseña
+/reset-password               → Resetear contraseña
+/chat                         → Chat principal (protegida)
+/profile/:userId              → Perfil de usuario (protegida)
+/profile                      → Mi perfil (protegida)
+/settings/automation          → Webhooks + Bots (protegida)
+/settings/security            → Config 2FA (protegida)
+/dashboard                    → Analytics (protegida)
+*                             → Redirige a /chat
+
+═══════════════════════════════════════════════════════════════════
+7. MODELOS DE BASE DE DATOS
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ 📋 User                                                        │
+└────────────────────────────────────────────────────────────────┘
+{
+  email:            String (único, requerido)
+  password:         String (hash bcrypt, min 6)
+  name:             String (requerido)
+  bio:              String (max 200)
+  avatar:           String (URL)
+  banner:           String (URL)
+  friends:          [ObjectId ref:'User']
+  status:           enum ['online','offline','away']
+  lastSeen:         Date
+  twoFactorSecret:  String
+  twoFactorEnabled: Boolean
+  createdAt:        Date
+}
+
+┌────────────────────────────────────────────────────────────────┐
+│ 📋 Channel                                                     │
+└────────────────────────────────────────────────────────────────┘
+{
+  name:             String
+  description:      String
+  isDM:             Boolean
+  members:          [ObjectId ref:'User']
+  createdBy:        ObjectId ref:'User'
+  lastMessage:      { content, sender, timestamp }
+  pinnedMessages:   [{ message, pinnedBy, pinnedAt }]
+  createdAt:        Date
+}
+
+┌────────────────────────────────────────────────────────────────┐
+│ 📋 Message                                                     │
+└────────────────────────────────────────────────────────────────┘
+{
+  channel:          ObjectId ref:'Channel'
+  sender:           ObjectId ref:'User'
+  content:          String
+  attachments:      [{ url, filename, originalName, size, mimeType, type }]
+  edited:           Boolean
+  replyCount:       Number
+  createdAt:        Date
+}
+
+┌────────────────────────────────────────────────────────────────┐
+│ 📋 Thread / Reply / Reaction / Poll / Post                    │
+└────────────────────────────────────────────────────────────────┘
+Ver archivos en: server/src/models/*.ts
+
+═══════════════════════════════════════════════════════════════════
+8. FEATURES COMPLETAS (25/25)
+═══════════════════════════════════════════════════════════════════
+
+01 ✅ Auth (JWT, Login, Register)
+02 ✅ Canales (crear, listar, DMs)
+03 ✅ Mensajes en tiempo real (Socket.io)
+04 ✅ Reacciones (emoji con burst animation)
+05 ✅ Hilos / Threads
+06 ✅ Subida de archivos (imagen, audio, video, documento)
+07 ✅ Encuestas / Polls
+08 ✅ Canales de voz + Screen Share (WebRTC)
+09 ✅ Perfil de usuario + Editar
+10 ✅ Posts / Muro social (like, comment, feed)
+11 ✅ Webhooks (GitHub, Jira, Notion)
+12 ✅ Bots auto-responder (keyword, command, regex)
+13 ✅ Búsqueda global (mensajes, archivos, canales)
+14 ✅ Asistente AI (OpenAI streaming)
+15 ✅ Dashboard Analytics (charts + CSV export)
+16 ✅ Notificaciones Push (Web Push API)
+17 ✅ Multi-tema (Tokyo Night, Nord, Dracula, Light)
+18 ✅ Offline-First (Service Worker + IndexedDB)
+19 ✅ PWA (Instalable, manifest, splash screen)
+20 ✅ i18n (Inglés + Español)
+21 ✅ Mensajes Fijados (Pin/Unpin)
+22 ✅ Presencia (online/offline/typing)
+23 ✅ Mega Emoji, GIF Picker, Slash Commands
+24 ✅ Automatización (Webhooks + Bots UI completa)
+25 ✅ 2FA/MFA (Autenticación de Dos Factores)
+    🔹 Backend completo (generar, habilitar, verificar, deshabilitar)
+    🔹 Frontend completo (Login con step TOTP, Setup page QR + código)
+    🔹 JWT real de 7 días post-verificación
+
+═══════════════════════════════════════════════════════════════════
+9. SOLUCIÓN DE PROBLEMAS COMUNES
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: MongoDB connection error                             │
+└────────────────────────────────────────────────────────────────┘
+POSIBLES CAUSAS:
+  ❌ MongoDB no está corriendo
+  ❌ URI incorrecta en .env
+  ❌ Puerto bloqueado (27017)
+
+SOLUCIONES:
+  # Verificar si MongoDB está activo:
+  mongosh
+  # O con Docker:
+  docker ps | findstr mongo
+
+  # Probar conexión:
+  cd flowchat/server
+  npx tsx -e "mongoose.connect('mongodb://localhost:27017/flowchat').then(()=>console.log('ok'))"
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: ECONNREFUSED ::1:27017                              │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: IPv6 vs IPv4. MongoDB escucha en IPv4 pero Node intenta IPv6.
+SOLUCIÓN: Usa 127.0.0.1 en vez de localhost en MONGODB_URI:
+  MONGODB_URI=mongodb://127.0.0.1:27017/flowchat
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Module not found / Cannot find module               │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  cd flowchat/server && npm install
+  cd flowchat/client && npm install
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: TypeScript compilation errors                       │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  # Ver errores específicos:
+  cd flowchat/server && npx tsc --noEmit
+  cd flowchat/client && npx tsc -b --noEmit
+
+  # Forzar compilación limpia:
+  cd flowchat/server && npx tsc --noEmit 2>&1 | findstr error
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Port 3002 already in use                            │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  # Windows: Buscar proceso en el puerto
+  netstat -ano | findstr :3002
+  taskkill /PID <PID> /F
+
+  # O cambiar puerto en .env:
+  PORT=3003
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Vite build fails                                    │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  cd flowchat/client
+  npm install
+  npx vite build --debug 2>&1
+
+  # Limpiar caché:
+  del /q node_modules/.vite 2>nul
+  npm run build
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: "Invalid token" al hacer login                      │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: El JWT_SECRET cambió o el token expiró.
+SOLUCIÓN:
+  - Limpiar localStorage del navegador
+  - O abrir DevTools → Application → Local Storage → eliminar flowchat_token
+  - Hacer login nuevamente
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Push Notification setup failed                      │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: Faltan claves VAPID en .env.
+SOLUCIÓN:
+  - Visita https://web-push-codelab.glitch.me/ para generar claves
+  - O ejecuta: npx web-push generate-vapid-keys
+  - Agrega a .env:
+      VAPID_PUBLIC_KEY=BG...
+      VAPID_PRIVATE_KEY=...
+      VAPID_SUBJECT=mailto:tu@email.com
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: 2FA no funciona / QR no se muestra                  │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: Falta instalar dependencias de servidor.
+SOLUCIÓN:
+  cd flowchat/server
+  npm install qrcode speakeasy
+  # Verificar que están en package.json
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Socket.io no conecta / WebSocket falla              │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  - Asegurar que backend corre en puerto 3002
+  - Verificar CORS: CLIENT_URL=http://localhost:5173 en .env
+  - Verificar proxy en vite.config.ts:
+      '/socket.io': { target: 'http://localhost:3002', ws: true }
+  - Abrir DevTools → Network → filtrar por "ws" o "socket"
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Los archivos subidos no se ven                      │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  - Asegurar que existe el directorio uploads:
+      mkdir -p flowchat/server/uploads
+  - Revisar server.ts: app.use('/uploads', express.static(...))
+  - En producción, configurar CDN o almacenamiento externo
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: Mail no se envía (password reset)                   │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: SMTP no configurado.
+SOLUCIÓN:
+  - En desarrollo: el servidor logea el link en la consola
+  - Busca en la terminal: "Password reset link:"
+  - En producción: configura SMTP en .env (ver sección 4)
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 WARNING: "CORS blocked" en el navegador                    │
+└────────────────────────────────────────────────────────────────┘
+SOLUCIÓN:
+  - Verificar CLIENT_URL en .env del backend
+  - Debe coincidir exactamente con la URL del frontend
+  - Si usas incógnito, puede que no haya cookies
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🔴 ERROR: "Too many requests" al hacer login                  │
+└────────────────────────────────────────────────────────────────┘
+CAUSA: Rate limiting activo (20 intentos cada 15 min).
+SOLUCIÓN:
+  - Esperar 15 minutos
+  - O reiniciar el servidor (resetea contadores en memoria)
+  - Para desarrollo, desactivar rateLimiter temporalmente
+
+═══════════════════════════════════════════════════════════════════
+10. SCRIPTS ÚTILES
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ BACKEND (flowchat/server)                                      │
+└────────────────────────────────────────────────────────────────┘
+npm run dev       → Modo desarrollo con hot-reload (tsx watch)
+npm run build     → Compilar TypeScript a JS
+npm start         → Ejecutar compilado (node dist/server.js)
+npm test          → Correr tests (vitest)
+
+┌────────────────────────────────────────────────────────────────┐
+│ FRONTEND (flowchat/client)                                     │
+└────────────────────────────────────────────────────────────────┘
+npm run dev       → Servidor de desarrollo Vite (hot-reload)
+npm run build     → Compilar para producción (tsc + vite build)
+npm run preview   → Previsualizar build de producción
+npm run lint      → ESLint
+npm test          → Correr tests (vitest)
+
+┌────────────────────────────────────────────────────────────────┐
+│ COMANDOS DE DIAGNÓSTICO                                        │
+└────────────────────────────────────────────────────────────────┘
+# Verificar TypeScript backend:
+cd flowchat/server && npx tsc --noEmit
+
+# Verificar TypeScript frontend:
+cd flowchat/client && npx tsc -b --noEmit
+
+# Verificar build frontend:
+cd flowchat/client && npx vite build
+
+# Verificar que MongoDB responde:
+mongosh --eval "db.version()"
+
+# Ver puertos en uso (Windows):
+netstat -ano | findstr ":3002"
+
+# Limpiar e instalar todo:
+cd flowchat/server && del /q node_modules 2>nul && npm install
+cd flowchat/client && del /q node_modules 2>nul && npm install
+
+═══════════════════════════════════════════════════════════════════
+11. ARQUITECTURA DEL CÓDIGO
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🏗️ BACKEND — FLUJO DE UNA SOLICITUD                          │
+└────────────────────────────────────────────────────────────────┘
+
+Cliente (React)                    Servidor (Express)
+      │                                    │
+      │  POST /api/messages/:channelId     │
+      │─────────────────────────────────▶  │
+      │                                    │
+      │                          ┌─────────▼────────┐
+      │                          │  rateLimiter.ts   │
+      │                          │  (100 req/min)    │
+      │                          └─────────┬────────┘
+      │                                    │
+      │                          ┌─────────▼────────┐
+      │                          │  auth.ts (JWT)    │
+      │                          │  Extrae userId    │
+      │                          └─────────┬────────┘
+      │                                    │
+      │                          ┌─────────▼────────┐
+      │                          │ messageController │
+      │                          │ - Valida contenido │
+      │                          │ - Guarda en DB    │
+      │                          │ - Emite socket    │
+      │                          └─────────┬────────┘
+      │                                    │
+      │  201 { message, sender }           │
+      │◀─────────────────────────────────  │
+      │                                    │
+      │  Socket.io (tiempo real)           │
+      │◀═══════════════════════════════    │
+      │  "message:new" → otros usuarios    │
+      │                                    │
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🏗️ FRONTEND — FLUJO DE DATOS                                 │
+└────────────────────────────────────────────────────────────────┘
+
+App.tsx
+  └─ ThemeProvider (Temas)
+       └─ AuthProvider (Estado de auth, 2FA)
+            ├─ AuthContext.tsx (login, register, 2FA, logout)
+            │
+            └─ ChatProvider (Estado del chat)
+            │    ├─ ChatContext.tsx (canales, mensajes, pins, polls)
+            │    ├─ api.ts (Axios a backend)
+            │    ├─ socket.ts (Socket.io cliente)
+            │    └─ db.ts (IndexedDB para offline)
+            │
+            └─ VoiceProvider (WebRTC)
+                 ├─ VoiceContext.tsx (unirse, mutear, compartir pantalla)
+                 └─ WebRTC.ts (RTCPeerConnection)
+
+Páginas:
+  Login → AuthContext.login() → JWT → localStorage
+  Chat → ChatContext → MessageList → MessageBubble → ReactionBar
+  Dashboard → analyticsApi → Recharts charts + CSV export
+  TwoFactorSetup → twoFactorApi → QR code + verify
+  Profile → profileApi → EditProfileModal
+
+═══════════════════════════════════════════════════════════════════
+12. REFERENCIA RÁPIDA DE COMANDOS
+═══════════════════════════════════════════════════════════════════
+
+┌────────────────────────────────────────────────────────────────┐
+│ 🚀 PARA INICIAR EL PROYECTO DESDE CERO                        │
+└────────────────────────────────────────────────────────────────┘
+
+  Terminal 1:
+  docker run -d -p 27017:27017 --name mongo mongo:7
+
+  Terminal 2:
+  cd flowchat/server
+  npm install
+  npm run dev
+
+  Terminal 3:
+  cd flowchat/client
+  npm install
+  npm run dev
+
+  Navegador:
+  http://localhost:5173
+
+┌────────────────────────────────────────────────────────────────┐
+│ ✅ VERIFICACIÓN RÁPIDA                                        │
+└────────────────────────────────────────────────────────────────┘
+
+  # Verificar backend compila:
+  cd flowchat/server && npx tsc --noEmit
+  # ✓ Sin errores
+
+  # Verificar frontend compila:
+  cd flowchat/client && npx vite build
+  # ✓ Sin errores
+
+  # Verificar health:
+  curl http://localhost:3002/api/health
+  # → {"status":"ok","timestamp":"..."}
+
+  # Verificar frontend corre:
+  curl -s http://localhost:5173 | head -5
+  # → <!DOCTYPE html>...
+
+┌────────────────────────────────────────────────────────────────┐
+│ ⚡ ATAJOS                                                      │
+└────────────────────────────────────────────────────────────────┘
+
+  # Iniciar ambos proyectos a la vez (requiere npm-run-all o concurrently):
+  # Instalar: npm i -g concurrently
+  cd flowchat
+  concurrently "cd server && npm run dev" "cd client && npm run dev"
+
+  # Ver logs de ambos:
+  cd flowchat
+  start "backend" cmd /c "cd server && npm run dev"
+  start "frontend" cmd /c "cd client && npm run dev"
+
+═══════════════════════════════════════════════════════════════════
+🎉 ¡FLOWCHAT ESTÁ LISTO PARA USAR!
+═══════════════════════════════════════════════════════════════════
+
+✅ Backend TypeScript → 0 errores
+✅ Frontend Vite → 0 errores (742+ módulos compilados)
+✅ 25 features completamente implementadas
+✅ ¡Solo necesitas Node.js, npm, y MongoDB!
+
+¿Preguntas? Revisa el código fuente o pregunta a tu asistente.
+¡Feliz coding! 🚀
